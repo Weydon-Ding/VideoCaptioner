@@ -24,7 +24,6 @@ dependencies = [
     "requests>=2.32.4",
     "openai>=1.97.1",
     "diskcache>=5.6.3",
-    "yt-dlp>=2025.7.21",
     "json-repair>=0.49.0",
     "langdetect>=1.0.9",
     "pydub>=0.25.1",
@@ -33,16 +32,8 @@ dependencies = [
     "fonttools>=4.61.1",
     "platformdirs>=4.0.0",
     "tomli>=2.0.0; python_version < '3.11'",
-    "PyQt5==5.15.11",
-    "PyQt-Fluent-Widgets==1.8.4",
-    "modelscope>=1.32.0",
-    "psutil>=7.0.0",
-    "GPUtil>=1.4.0",
     "edge-tts>=7.2.8",
 ]
-
-[project.optional-dependencies]
-gui = []
 
 [project.urls]
 Homepage = "https://github.com/WEIFENG2333/VideoCaptioner"
@@ -51,9 +42,6 @@ Issues = "https://github.com/WEIFENG2333/VideoCaptioner/issues"
 
 [project.scripts]
 videocaptioner = "videocaptioner.cli.main:main"
-videocaptioner-gui = "videocaptioner.ui.main:main"
-
-# videocaptioner (no args), videocaptioner gui, and videocaptioner-gui launch the GUI.
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]
@@ -92,10 +80,6 @@ environments = [
     "sys_platform == 'darwin'",
     "sys_platform == 'linux'",
 ]
-override-dependencies = [
-    "PyQt5-Qt5==5.15.2; sys_platform == 'win32'",
-    "PyQt5-Qt5>=5.15.11; sys_platform != 'win32'",
-]
 
 [dependency-groups]
 dev = [
@@ -103,11 +87,6 @@ dev = [
     "ruff>=0.4.0",
     "pytest>=8.0.0",
     # GUI deps for development
-    "PyQt5==5.15.11",
-    "PyQt-Fluent-Widgets==1.8.4",
-    "modelscope>=1.32.0",
-    "psutil>=7.0.0",
-    "GPUtil>=1.4.0",
 ]
 
 [tool.pyright]

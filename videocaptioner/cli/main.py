@@ -4,13 +4,11 @@ Usage:
     videocaptioner <command> [options]
 
 Commands:
-    gui          Launch the desktop app
     transcribe   Transcribe audio/video to subtitles
     subtitle     Optimize and/or translate subtitle files
     dub          Generate dubbed audio/video from subtitles
     synthesize   Burn subtitles into video
     process      Full pipeline (transcribe → optimize → translate → synthesize)
-    download     Download online video (YouTube, Bilibili, etc.)
     config       Manage configuration
 """
 
@@ -137,15 +135,6 @@ def _build_transcribe_parser(subparsers) -> None:
     p.add_argument("--fw-voice-extraction", action="store_true", help=argparse.SUPPRESS)
 
     p.set_defaults(func=_run_transcribe)
-
-
-def _build_gui_parser(subparsers) -> None:
-    p = subparsers.add_parser(
-        "gui",
-        help="Launch the desktop app",
-        description="Launch the VideoCaptioner desktop app.",
-    )
-    p.set_defaults(func=_run_gui)
 
 
 def _build_subtitle_parser(subparsers) -> None:
@@ -418,18 +407,6 @@ def _build_style_parser(subparsers) -> None:
     p.set_defaults(func=_run_style, style_action="list")
 
 
-def _build_download_parser(subparsers) -> None:
-    p = subparsers.add_parser(
-        "download",
-        help="Download online video (YouTube, Bilibili, etc.)",
-        description="Download video from YouTube, Bilibili, and other sites supported by yt-dlp.",
-    )
-    p.add_argument("url", help="Video URL")
-    _add_common_options(p)
-    p.add_argument("-o", "--output", metavar="DIR", help="Output directory (default: current directory)")
-    p.set_defaults(func=_run_download)
-
-
 def _build_config_parser(subparsers) -> None:
     p = subparsers.add_parser(
         "config",
@@ -501,12 +478,10 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", metavar="command")
 
     _build_transcribe_parser(subparsers)
-    _build_gui_parser(subparsers)
     _build_subtitle_parser(subparsers)
     _build_dub_parser(subparsers)
     _build_synthesize_parser(subparsers)
     _build_process_parser(subparsers)
-    _build_download_parser(subparsers)
     _build_config_parser(subparsers)
     _build_doctor_parser(subparsers)
     _build_style_parser(subparsers)
@@ -648,17 +623,6 @@ def _run_transcribe(args: argparse.Namespace) -> int:
     return run(args, config)
 
 
-def _run_gui(_args: argparse.Namespace) -> int:
-    try:
-        from videocaptioner.ui.main import main as gui_main
-    except ImportError as exc:
-        print(f"GUI dependencies are not available: {exc}")
-        print("Install the official package with: pip install videocaptioner")
-        return EXIT.DEPENDENCY_MISSING
-    gui_main()
-    return EXIT.SUCCESS
-
-
 def _run_subtitle(args: argparse.Namespace) -> int:
     from videocaptioner.cli.commands.subtitle import run
     config = _load_config(args)
@@ -679,12 +643,6 @@ def _run_dub(args: argparse.Namespace) -> int:
 
 def _run_process(args: argparse.Namespace) -> int:
     from videocaptioner.cli.commands.process import run
-    config = _load_config(args)
-    return run(args, config)
-
-
-def _run_download(args: argparse.Namespace) -> int:
-    from videocaptioner.cli.commands.download import run
     config = _load_config(args)
     return run(args, config)
 
@@ -713,7 +671,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     if not args.command:
-        return _run_gui(args)
+        parser.print_help()
+        return EXIT.USAGE_ERROR
 
     if not hasattr(args, "func"):
         parser.print_help()

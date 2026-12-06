@@ -6,7 +6,6 @@ import subprocess
 import sys
 from argparse import Namespace
 from dataclasses import asdict, dataclass
-from datetime import date
 
 from videocaptioner.cli import exit_codes as EXIT
 from videocaptioner.cli.config import CONFIG_FILE, DEFAULTS, get
@@ -39,7 +38,6 @@ def _run_checks(config: dict, *, check_api: bool = False) -> list[Check]:
     checks.append(_check_python())
     checks.append(_check_command("ffmpeg", "Required for audio extraction, timing fit, muxing, and hard subtitles."))
     checks.append(_check_command("ffprobe", "Required for media duration checks."))
-    checks.append(_check_ytdlp())
     checks.append(_check_config_file())
     checks.extend(_check_transcribe(config))
     checks.extend(_check_subtitle(config))
@@ -62,33 +60,6 @@ def _check_command(name: str, purpose: str) -> Check:
         return Check(name, "error", f"{name} not found. {purpose}", f"Install {name} and make sure it is on PATH")
     version = _command_version(name)
     return Check(name, "ok", f"{path}" + (f" ({version})" if version else ""))
-
-
-def _check_ytdlp() -> Check:
-    path = shutil.which("yt-dlp")
-    if path:
-        version = _command_version("yt-dlp")
-        if version and _yt_dlp_version_is_old(version):
-            return Check("yt-dlp", "warn", f"{path} ({version}) may be old", "Update yt-dlp if online downloads fail")
-        return Check("yt-dlp", "ok", f"{path}" + (f" ({version})" if version else ""))
-    try:
-        import yt_dlp
-        import yt_dlp.version
-
-        version = getattr(yt_dlp.version, "__version__", "")
-        return Check("yt-dlp", "ok", "embedded yt_dlp module" + (f" ({version})" if version else ""))
-    except Exception:
-        return Check("yt-dlp", "error", "yt-dlp not found. Required by videocaptioner download.", "Install yt-dlp and make sure it is on PATH")
-
-
-def _yt_dlp_version_is_old(version: str) -> bool:
-    try:
-        year, month, _day = [int(part) for part in version.split(".")[:3]]
-        release_date = date(year, month, _day)
-    except Exception:
-        return False
-    # Stable yt-dlp versions are date-like.
-    return (date.today() - release_date).days > 90
 
 
 def _command_version(name: str) -> str:

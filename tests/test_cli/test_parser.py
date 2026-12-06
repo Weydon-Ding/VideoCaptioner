@@ -8,18 +8,9 @@ from videocaptioner.cli.main import main
 
 
 class TestMainParser:
-    def test_no_args_tries_gui(self, monkeypatch):
-        # No args: tries to launch GUI. Mock GUI import to avoid opening it in tests.
-        import builtins
-        original_import = builtins.__import__
-
-        def mock_import(name, *args, **kwargs):
-            if name == "videocaptioner.ui.main":
-                raise ImportError("mocked")
-            return original_import(name, *args, **kwargs)
-
-        monkeypatch.setattr(builtins, "__import__", mock_import)
-        assert main([]) == EXIT.DEPENDENCY_MISSING
+    def test_no_args_prints_help(self, capsys):
+        assert main([]) == EXIT.USAGE_ERROR
+        assert "transcribe" in capsys.readouterr().out
 
     def test_version(self, capsys):
         with pytest.raises(SystemExit) as exc:
@@ -38,26 +29,11 @@ class TestMainParser:
         assert exc.value.code == 0
         out = capsys.readouterr().out
         assert "transcribe" in out
-        assert "gui" in out
         assert "subtitle" in out
         assert "synthesize" in out
         assert "process" in out
-        assert "download" in out
         assert "config" in out
         assert "doctor" in out
-
-    def test_gui_command_reports_missing_gui_dependencies(self, monkeypatch):
-        import builtins
-
-        original_import = builtins.__import__
-
-        def mock_import(name, *args, **kwargs):
-            if name == "videocaptioner.ui.main":
-                raise ImportError("mocked")
-            return original_import(name, *args, **kwargs)
-
-        monkeypatch.setattr(builtins, "__import__", mock_import)
-        assert main(["gui"]) == EXIT.DEPENDENCY_MISSING
 
 
 class TestTranscribeParser:
