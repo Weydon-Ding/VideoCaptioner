@@ -219,6 +219,9 @@ class Config(QConfig):
     whisper_api_key = ConfigItem("WhisperAPI", "WhisperApiKey", "")
     whisper_api_model = OptionsConfigItem("WhisperAPI", "WhisperApiModel", "")
     whisper_api_prompt = ConfigItem("WhisperAPI", "WhisperApiPrompt", "")
+    whisper_api_vad_filter = ConfigItem("WhisperAPI", "WhisperApiVadFilter", False)
+    whisper_api_vad_threshold = ConfigItem("WhisperAPI", "WhisperApiVadThreshold", 0.5)
+    whisper_api_vad_silence_duration_ms = ConfigItem("WhisperAPI", "WhisperApiVadSilenceMs", 500)
 
     # ------------------- 字幕配置 -------------------
     need_optimize = ConfigItem("Subtitle", "NeedOptimize", False, BoolValidator())

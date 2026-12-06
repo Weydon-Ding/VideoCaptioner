@@ -120,6 +120,9 @@ def _create_whisper_api_asr(audio_path: str, config: TranscribeConfig) -> Chunke
         "api_key": config.whisper_api_key or "",
         "base_url": config.whisper_api_base or "",
         "prompt": config.whisper_api_prompt or "",
+        "vad_filter": config.whisper_api_vad_filter,
+        "vad_threshold": config.whisper_api_vad_threshold,
+        "vad_silence_duration_ms": config.whisper_api_vad_silence_duration_ms,
     }
     return ChunkedASR(
         asr_class=WhisperAPI, audio_path=audio_path, asr_kwargs=asr_kwargs

@@ -42,6 +42,9 @@ ENV_MAP: Dict[str, str] = {
     "VIDEOCAPTIONER_LLM_MODEL": "llm.model",
     "VIDEOCAPTIONER_WHISPER_API_KEY": "whisper_api.api_key",
     "VIDEOCAPTIONER_WHISPER_API_BASE": "whisper_api.api_base",
+    "VIDEOCAPTIONER_WHISPER_VAD_FILTER": "whisper_api.vad_filter",
+    "VIDEOCAPTIONER_WHISPER_VAD_THRESHOLD": "whisper_api.vad_threshold",
+    "VIDEOCAPTIONER_WHISPER_VAD_SILENCE_MS": "whisper_api.vad_silence_duration_ms",
     "VIDEOCAPTIONER_DEEPLX_ENDPOINT": "translate.deeplx_endpoint",
     "VIDEOCAPTIONER_TARGET_LANG": "translate.target_language",
     "VIDEOCAPTIONER_DUBBING_PROVIDER": "dubbing.provider",
@@ -72,6 +75,11 @@ DEFAULTS: Dict[str, Any] = {
         "api_base": "https://api.openai.com/v1",
         "model": "whisper-1",
         "prompt": "",
+        # VAD：由服务端合并语音区间，减少按静音切出的碎句。仅在服务端支持
+        # chunking_strategy(server_vad) 时生效；不支持的实现会忽略未知字段。
+        "vad_filter": False,
+        "vad_threshold": 0.5,
+        "vad_silence_duration_ms": 500,
     },
     "transcribe": {
         "asr": "bijian",

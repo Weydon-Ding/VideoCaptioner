@@ -82,6 +82,9 @@ class TaskFactory:
             whisper_api_base=cfg.whisper_api_base.value,
             whisper_api_model=cfg.whisper_api_model.value,
             whisper_api_prompt=cfg.whisper_api_prompt.value,
+            whisper_api_vad_filter=cfg.whisper_api_vad_filter.value,
+            whisper_api_vad_threshold=cfg.whisper_api_vad_threshold.value,
+            whisper_api_vad_silence_duration_ms=cfg.whisper_api_vad_silence_duration_ms.value,
             # Faster Whisper 配置
             faster_whisper_program=cfg.faster_whisper_program.value,
             faster_whisper_model=cfg.faster_whisper_model.value,
