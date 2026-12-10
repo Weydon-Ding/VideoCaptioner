@@ -562,8 +562,10 @@ class TranscribeConfig:
     whisper_api_base: Optional[str] = None
     whisper_api_model: Optional[str] = None
     whisper_api_prompt: Optional[str] = None
-    # Whisper API 的 VAD 由服务端执行，参数随请求下发
-    whisper_api_vad_filter: bool = False
+    # Whisper API 的 VAD 由服务端执行，参数随请求下发。
+    # 默认开启：长静音（片头/片尾/停顿）会触发 Whisper 幻觉并让整段音频
+    # 只判定一次的语言判断走偏；与 faster_whisper_vad_filter 保持一致。
+    whisper_api_vad_filter: bool = True
     whisper_api_vad_threshold: float = 0.5
     whisper_api_vad_silence_duration_ms: int = 500
     # Faster Whisper 配置

@@ -27,7 +27,7 @@ class WhisperAPI(BaseASR):
         base_url: str = "",
         api_key: str = "",
         use_cache: bool = False,
-        vad_filter: bool = False,
+        vad_filter: bool = True,
         vad_threshold: float = 0.5,
         vad_silence_duration_ms: int = 500,
     ):

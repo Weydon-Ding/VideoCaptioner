@@ -117,7 +117,7 @@ def run(args: Namespace, config: dict) -> int:
         whisper_api_base=get(config, "whisper_api.api_base", ""),
         whisper_api_model=get(config, "whisper_api.model", "whisper-1"),
         whisper_api_prompt=get(config, "whisper_api.prompt", ""),
-        whisper_api_vad_filter=bool(get(config, "whisper_api.vad_filter", False)),
+        whisper_api_vad_filter=bool(get(config, "whisper_api.vad_filter", True)),
         whisper_api_vad_threshold=float(get(config, "whisper_api.vad_threshold", 0.5)),
         whisper_api_vad_silence_duration_ms=int(get(config, "whisper_api.vad_silence_duration_ms", 500)),
     )

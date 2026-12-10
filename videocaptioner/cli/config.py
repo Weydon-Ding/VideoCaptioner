@@ -75,9 +75,10 @@ DEFAULTS: Dict[str, Any] = {
         "api_base": "https://api.openai.com/v1",
         "model": "whisper-1",
         "prompt": "",
-        # VAD：由服务端合并语音区间，减少按静音切出的碎句。仅在服务端支持
+        # VAD：由服务端合并语音区间，减少按静音切出的碎句，并避免长静音
+        # 触发 Whisper 幻觉、把整段音频的语言判定带偏。仅在服务端支持
         # chunking_strategy(server_vad) 时生效；不支持的实现会忽略未知字段。
-        "vad_filter": False,
+        "vad_filter": True,
         "vad_threshold": 0.5,
         "vad_silence_duration_ms": 500,
     },

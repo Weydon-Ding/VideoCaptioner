@@ -132,8 +132,9 @@ class TestConfigRoundtrip:
 
 
 class TestBuildConfig:
-    def test_defaults_only(self):
-        config = build_config(config_path=None)
+    def test_defaults_only(self, tmp_path):
+        # 显式指向不存在的文件，避免读到用户真实配置而随环境变化
+        config = build_config(config_path=tmp_path / "absent.toml")
         assert config["llm"]["model"] == DEFAULTS["llm"]["model"]
 
     def test_cli_overrides(self):
@@ -162,3 +163,19 @@ class TestBuildConfig:
         assert overrides["dubbing"]["tts_workers"] == 3
         assert overrides["dubbing"]["rewrite_too_long"] is True
         assert overrides["dubbing"]["mix_original_audio"] is False
+
+
+def test_whisper_api_vad_enabled_by_default():
+    """服务端 VAD 默认开启，避免长音乐/静音段触发幻觉和语言误判。"""
+    assert DEFAULTS["whisper_api"]["vad_filter"] is True
+
+
+def test_onboarding_template_emits_vad_settings():
+    """生成的配置模板必须显式写出 VAD 字段，便于用户发现和修改。"""
+    from videocaptioner.cli.commands.config_cmd import _render_onboarding_template
+
+    out = _render_onboarding_template(DEFAULTS)
+    section = out[out.index("\n[whisper_api]") : out.index("\n[transcribe]")]
+    assert "vad_filter = true" in section
+    assert "vad_threshold = 0.5" in section
+    assert "vad_silence_duration_ms = 500" in section
