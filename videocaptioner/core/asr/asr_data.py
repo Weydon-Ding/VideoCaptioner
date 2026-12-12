@@ -237,6 +237,8 @@ class ASRData:
             self.to_srt(save_path=save_path, layout=layout)
         elif save_path.endswith(".txt"):
             self.to_txt(save_path=save_path, layout=layout)
+        elif save_path.endswith(".md"):
+            self.to_md(save_path=save_path, layout=layout)
         elif save_path.endswith(".json"):
             with open(save_path, "w", encoding="utf-8") as f:
                 json.dump(self.to_json(), f, ensure_ascii=False, indent=2)
@@ -244,6 +246,20 @@ class ASRData:
             self.to_ass(save_path=save_path, style_str=ass_style, layout=layout)
         else:
             raise ValueError(f"Unsupported file extension: {save_path}")
+
+    def to_md(
+        self,
+        save_path=None,
+        layout: SubtitleLayoutEnum = SubtitleLayoutEnum.ORIGINAL_ON_TOP,
+    ) -> str:
+        """Export prose paragraphs with rule-generated punctuation, without an LLM."""
+        from .markdown import render_markdown
+
+        text = render_markdown(self.segments, layout)
+        if save_path:
+            with open(handle_long_path(save_path), "w", encoding="utf-8") as stream:
+                stream.write(text)
+        return text
 
     def to_txt(
         self,

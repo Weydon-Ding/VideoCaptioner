@@ -124,7 +124,7 @@ def run(args: Namespace, config: dict) -> int:
             else:
                 output_path = args.output
                 ext = out.suffix.lstrip(".")
-                if ext != out_fmt and out_fmt != "srt":
+                if ext != out_fmt and out_fmt != "srt" and not getattr(args, "for_markdown", False):
                     output.warn(f"--format {out_fmt} ignored; output format determined by -o extension (.{ext})")
     else:
         suffix = f"_{target_lang_code}" if need_translate else "_optimized"
@@ -208,7 +208,8 @@ def run(args: Namespace, config: dict) -> int:
                 update_callback=callback,
             )
             asr_data = optimizer.optimize_subtitle(asr_data)
-            asr_data.remove_punctuation()
+            if not output_path.endswith(".md") and not getattr(args, "for_markdown", False):
+                asr_data.remove_punctuation()
 
         # 3. Translate
         if need_translate:
@@ -236,7 +237,8 @@ def run(args: Namespace, config: dict) -> int:
                 update_callback=callback,
             )
             asr_data = translator.translate_subtitle(asr_data)
-            asr_data.remove_punctuation()
+            if not output_path.endswith(".md") and not getattr(args, "for_markdown", False):
+                asr_data.remove_punctuation()
 
         # 4. Save
         from videocaptioner.cli.validators import resolve_layout

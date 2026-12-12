@@ -89,6 +89,7 @@ class OutputSubtitleFormatEnum(Enum):
     VTT = "vtt"
     JSON = "json"
     TXT = "txt"
+    MD = "md"
 
 
 class TranscribeOutputFormatEnum(Enum):
@@ -98,6 +99,7 @@ class TranscribeOutputFormatEnum(Enum):
     ASS = "ASS"
     VTT = "VTT"
     TXT = "TXT"
+    MD = "MD"
     ALL = "All"
 
 

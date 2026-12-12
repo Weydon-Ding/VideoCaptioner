@@ -55,7 +55,28 @@ videocaptioner transcribe <文件> [选项]
 | `--whisper-api-base` | Whisper API 地址 |
 | `--whisper-model` | Whisper 模型名（whisper-api 默认 whisper-1，whisper-cpp 默认 large-v2） |
 | `-o PATH` | 输出文件或目录路径 |
-| `--format` | 输出格式：`srt`(默认) `ass` `txt` `json` |
+| `--format` | 输出格式：`srt`(默认) `ass` `txt` `json` `md` |
+
+---
+
+### Markdown 输出
+
+Markdown 与 SRT、TXT、JSON 使用同一个导出入口，没有额外子命令：
+
+```bash
+videocaptioner transcribe video.mp4 --format md -o article.md
+
+# 已有字幕：仅做规则转换，不调用 LLM 或翻译服务
+videocaptioner subtitle input.srt --format md --no-optimize --no-split --no-translate -o article.md
+```
+
+也可直接用 `-o article.md` 选择 Markdown。`process video.mp4 --format md` 输出正文并跳过视频合成；原有优化、翻译开关仍然有效。只需规则初稿时同样传 `--no-optimize --no-split --no-translate`。
+
+导出先保留字幕边界和句内空格，结合原有标点、停顿和累计字数按规则断句，再把完整句子组合成段落。中文相关的句内空白与字幕边界采用同一规则：默认补逗号，累计达到 80 字，或长停顿且累计至少 24 字时补句号；零间隔或时间重叠的字幕边界也默认补逗号，已有标点处不重复补。英文单词之间的空格保留，同样适用于跨字幕的英文单词。断句时保留原有空白；字幕边界在未提供空白时补一个空格，字幕内部的显示换行转为空格，不作为短语停顿。完成断句、分段后，清除中文标点及其后闭合引号后的空格、制表符等横向空白；保留英文词间空格和段落换行。不改写文字、数字及原有标点。
+
+默认段落长度参考值为 80／180／300 字；长停顿阈值为 Q3 + 1.5 × IQR，IQR 为零时回退到均值加总体标准差。没有停顿时也只在完成的句子之间按长度分段，不因达到字数而截断一句话。单条字幕中的多个完整句子可以分入不同段落；无法断开的超长句子保持完整。段首尾排版空白会规范化。双语输出沿用原有布局，共享同一字幕的句子保持在一起，避免重复输出译文。Markdown 语法字符会转义，不自动生成标题或摘要。
+
+规则导出不调用模型，不保证语义断句准确，也不校正转录错误。`subtitle`、`process` 本身默认仍开启 LLM 优化；上述关闭选项用于纯格式转换。Markdown 输出不删除字幕行尾的中文逗号、句号；直接转录为 Markdown 时也不填平短间隔。已有 SRT 的显示时间优化无法逆转，字幕间隔不能当成实测音频静音。
 
 ---
 

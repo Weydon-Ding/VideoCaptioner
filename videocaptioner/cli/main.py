@@ -54,7 +54,7 @@ def _add_output_options(parser: argparse.ArgumentParser) -> None:
     group.add_argument("-o", "--output", metavar="PATH", help="Output file or directory path")
     group.add_argument(
         "--format",
-        choices=["srt", "ass", "txt", "json"],
+        choices=["srt", "ass", "txt", "json", "md"],
         help="Output subtitle format (default: srt)",
     )
 

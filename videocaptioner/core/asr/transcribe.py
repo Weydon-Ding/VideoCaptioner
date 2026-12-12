@@ -5,7 +5,7 @@ from videocaptioner.core.asr.faster_whisper import FasterWhisperASR
 from videocaptioner.core.asr.jianying import JianYingASR
 from videocaptioner.core.asr.whisper_api import WhisperAPI
 from videocaptioner.core.asr.whisper_cpp import WhisperCppASR
-from videocaptioner.core.entities import TranscribeConfig, TranscribeModelEnum
+from videocaptioner.core.entities import TranscribeConfig, TranscribeModelEnum, TranscribeOutputFormatEnum
 
 
 def transcribe(audio_path: str, config: TranscribeConfig, callback=None) -> ASRData:
@@ -36,7 +36,8 @@ def transcribe(audio_path: str, config: TranscribeConfig, callback=None) -> ASRD
     asr_data = asr.run(callback=callback)
 
     # Optimize subtitle timing if not using word timestamps
-    if not config.need_word_time_stamp:
+    # Prose layout needs the ASR gaps; display timing would fill short pauses.
+    if not config.need_word_time_stamp and config.output_format != TranscribeOutputFormatEnum.MD:
         asr_data.optimize_timing()
 
     return asr_data

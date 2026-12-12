@@ -18,6 +18,13 @@ def run(args: Namespace, config: dict) -> int:
     no_split = not get(config, "subtitle.split", True)
     no_synthesize = getattr(args, "no_synthesize", False)
     do_dub = getattr(args, "dub", False) or getattr(args, "dub_only", False)
+    markdown_output = (get(config, "output.format", "srt") == "md" or
+                       Path(getattr(args, "output", None) or "").suffix == ".md")
+    if markdown_output:
+        if do_dub:
+            output.error("Markdown output cannot be combined with dubbing; export them separately")
+            return EXIT.USAGE_ERROR
+        no_synthesize = True
     if getattr(args, "dub_only", False):
         no_synthesize = True
 
@@ -81,6 +88,7 @@ def run(args: Namespace, config: dict) -> int:
     need_word_ts = not (no_optimize and no_split)
     tr_args = Namespace(
         input=str(path), output=subtitle_path, format="srt", word_timestamps=need_word_ts,
+        for_markdown=markdown_output,
         verbose=verbose, quiet=quiet, config=getattr(args, "config", None),
         asr=getattr(args, "asr", None), language=getattr(args, "language", None),
         fw_model=None, fw_device=None, fw_vad_method=None, fw_vad_threshold=None,
@@ -103,6 +111,7 @@ def run(args: Namespace, config: dict) -> int:
         processed_path = str(out_dir / f"{path.stem}_processed.srt")
         sub_args = Namespace(
             input=subtitle_path, output=processed_path,
+            for_markdown=markdown_output,
             format=get(config, "output.format", "srt"),
             no_optimize=no_optimize, no_translate=no_translate, no_split=no_split,
             verbose=verbose, quiet=quiet, config=getattr(args, "config", None),
@@ -216,6 +225,18 @@ def run(args: Namespace, config: dict) -> int:
         if not quiet and not getattr(args, "dub_only", False):
             output.info(f"Step {current_step}/{total_steps}: Skipped (synthesis disabled)")
 
+    if markdown_output:
+        from videocaptioner.core.asr.asr_data import ASRData
+        from videocaptioner.cli.validators import resolve_layout
+        destination = Path(out_arg) if out_arg and Path(out_arg).suffix else out_dir / f"{path.stem}.md"
+        if destination.suffix != ".md":
+            destination = destination.with_suffix(".md")
+        ASRData.from_subtitle_file(subtitle_path).save(
+            str(destination), layout=resolve_layout(get(config, "synthesize.layout", "target-above")))
+        if quiet:
+            print(destination)
+        else:
+            output.info(f"Markdown -> {destination}")
     if not quiet:
         output.success("Pipeline complete!")
     return EXIT.SUCCESS

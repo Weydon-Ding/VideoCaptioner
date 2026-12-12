@@ -23,6 +23,9 @@ pip install videocaptioner          # 或从本 fork 安装
 # 语音转录（免费，无需 API Key）
 videocaptioner transcribe video.mp4 --asr bijian
 
+# 直接转录为 Markdown 正文（规则分段与标点）
+videocaptioner transcribe video.mp4 --format md -o article.md
+
 # 字幕翻译（免费必应翻译）
 videocaptioner subtitle input.srt --translator bing --target-language en
 
